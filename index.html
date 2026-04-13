@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PS Café Management Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#2563eb">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Sidebar / Header Layout -->
+  <div class="layout">
+    <header class="header no-print">
+      <div class="logo">PS Café Dashboard</div>
+      <div class="header-actions">
+        <button id="nav-dashboard" class="btn outline active-nav">Dashboard</button>
+        <button id="nav-history" class="btn outline">History</button>
+        <button id="nav-stats" class="btn outline">Stats</button>
+        <button id="nav-settings" class="btn outline">Settings</button>
+        <span id="sync-status" class="status-badge" style="background-color: rgba(239, 108, 0, 0.1); color: var(--vintage-orange);">🟡 Connecting to Cloud...</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      
+      <!-- DASHBOARD VIEW -->
+      <div id="view-dashboard" class="view active">
+        
+        <div class="stats-row">
+          <div class="stat-card">
+            <h3>Active Devices</h3>
+            <p id="stat-active">0/5</p>
+          </div>
+          <div class="stat-card">
+            <h3>Sessions Today</h3>
+            <p id="stat-sessions">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Daily Revenue</h3>
+            <p id="stat-revenue" class="success-text">0.00 EGP</p>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h2>Active Devices</h2>
+        </div>
+
+        <div id="device-grid" class="grid">
+          <!-- Devices will be injected here by app.js -->
+        </div>
+
+      </div>
+
+      <!-- HISTORY VIEW -->
+      <div id="view-history" class="view" style="display: none;">
+        <div class="section-title">
+          <h2>Session History</h2>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btn-clear-history" class="btn outline danger-text" style="color: var(--danger);">Clear All</button>
+            <button id="btn-export-csv" class="btn outline">Export to Excel (CSV)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="history-table-container">
+            <!-- Table will be injected here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS VIEW -->
+      <div id="view-stats" class="view" style="display: none;">
+        <div class="section-title">
+          <h2>Business Intelligence</h2>
+        </div>
+        
+        <div class="stats-row">
+            <div class="stat-card">
+              <h3>Monthly Estimated</h3>
+              <p id="stat-monthly" class="success-text">0.00 EGP</p>
+            </div>
+            <div class="stat-card">
+              <h3>Top Performing Device</h3>
+              <p id="stat-top-device" style="font-size: 1.25rem; margin-top: 1rem;">---</p>
+            </div>
+        </div>
+
+        <div class="grid">
+          <div class="card" style="grid-column: span 1;">
+            <div class="card-header"><h3>Revenue (Last 7 Days)</h3></div>
+            <div class="card-content">
+              <canvas id="chart-revenue" height="200"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Popularity by Mode</h3></div>
+            <div class="card-content">
+              <canvas id="chart-modes" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS VIEW -->
+      <div id="view-settings" class="view" style="display: none;">
+        <div class="section-title">
+          <h2>System Settings</h2>
+        </div>
+
+        <div class="grid">
+          <!-- Pricing Settings -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Pricing Rates (EGP/hr)</h3>
+            </div>
+            <div class="card-content" style="text-align: left;">
+              <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Single Player Rate</label>
+                <input type="number" id="rate-single" class="input-field" value="70">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted);">Multiplayer Rate</label>
+                <input type="number" id="rate-multi" class="input-field" value="90">
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="btn primary" onclick="updateRates()">Save Rates</button>
+            </div>
+          </div>
+
+          <!-- Device Management -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Manage Devices</h3>
+            </div>
+            <div class="card-content">
+              <div id="settings-device-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <!-- Device edit rows will be here -->
+              </div>
+              <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                <button class="btn outline" onclick="addNewDevice()">+ Add New PlayStation</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Print Receipt Template (Hidden) -->
+  <div id="receipt-print-area" class="print-only">
+    <div style="text-align: center; border-bottom: 2px dashed #000; padding-bottom: 1rem; margin-bottom: 1rem;">
+      <h1 style="margin: 0;">PS CAFÉ</h1>
+      <p style="margin: 5px 0;">Official Session Receipt</p>
+    </div>
+    <div id="receipt-details">
+      <!-- Details injected via JS -->
+    </div>
+    <div style="margin-top: 2rem; border-top: 2px dashed #000; padding-top: 1rem; text-align: center;">
+      <p>Thank you for playing!</p>
+      <p id="receipt-date"></p>
+    </div>
+  </div>
+
+    </main>
+  </div>
+
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Firebase Realtime Cloud SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then(reg => console.log('Service Worker registered!'))
+          .catch(err => console.log('Service Worker failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
